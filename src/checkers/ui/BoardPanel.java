@@ -33,6 +33,8 @@ public class BoardPanel extends JPanel {
 
     public BoardPanel(GameState state) {
         this.state = state;
+        this.legalMoves = MoveGenerator.generate(state);   // инициализация ходов
+        
         setPreferredSize(new Dimension(Board.SIZE * CELL + MARGIN * 2,
                                        Board.SIZE * CELL + MARGIN * 2));
         setBackground(new Color(30, 30, 30));

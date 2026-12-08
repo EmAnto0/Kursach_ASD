@@ -18,6 +18,8 @@ import java.awt.event.ActionEvent;
 public class MainFrame extends JFrame {
 
     private static final int AI_DEPTH = 5;
+    private static final int AI_MOVE_DELAY_MS = 600; // задержка перед ходом компьютера
+    private static final boolean ENABLE_UNDO = false; //отладочная функция отмены хода
 
     private final BoardPanel boardPanel;
     private final JLabel statusLabel;
@@ -44,17 +46,49 @@ public class MainFrame extends JFrame {
         newGameBtn = new JButton("Новая партия (R)");
         newGameBtn.addActionListener(this::onNewGame);
 
-        undoBtn = new JButton("Отменить ход");
-        undoBtn.addActionListener(this::onUndo);
+        if (ENABLE_UNDO) {
+            undoBtn = new JButton("Отменить ход");
+            undoBtn.addActionListener(this::onUndo);
+        } else {
+            undoBtn = null;
+        }
 
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(new Color(30, 30, 30));
         top.add(statusLabel, BorderLayout.CENTER);
 
-        JPanel bottom = new JPanel(new FlowLayout());
+        JPanel bottom = new JPanel(new GridBagLayout());
         bottom.setBackground(new Color(30, 30, 30));
-        bottom.add(newGameBtn);
-        bottom.add(undoBtn);
+        bottom.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 4, 0, 4);
+
+        // Левая — пустая 
+        JPanel leftSpacer = new JPanel();
+        leftSpacer.setBackground(new Color(30, 30, 30));
+        gbc.gridx = 0;
+        gbc.weightx = 1.0;
+        bottom.add(leftSpacer, gbc);
+
+        // Центр — «Новая партия»
+        JPanel centerBtn = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        centerBtn.setBackground(new Color(30, 30, 30));
+        centerBtn.add(newGameBtn);
+        gbc.gridx = 1;
+        gbc.weightx = 0.0;
+        bottom.add(centerBtn, gbc);
+
+        // Правая — «Отменить ход» или пустая
+        JPanel rightBtn = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        rightBtn.setBackground(new Color(30, 30, 30));
+        if (ENABLE_UNDO) {
+            rightBtn.add(undoBtn);
+        }
+        gbc.gridx = 2;
+        gbc.weightx = 1.0;
+        bottom.add(rightBtn, gbc);
 
         setLayout(new BorderLayout());
         add(top, BorderLayout.NORTH);
@@ -82,6 +116,7 @@ public class MainFrame extends JFrame {
     }
 
     private void onUndo(ActionEvent e) {
+        if (!ENABLE_UNDO) return;
         if (previous != null) {
             state = previous;
             previous = null;
@@ -104,8 +139,6 @@ public class MainFrame extends JFrame {
         setStatus("Ход компьютера...");
         SwingUtilities.invokeLater(this::runAiMove);
     }
-
-    private static final int AI_MOVE_DELAY_MS = 600; // задержка перед ходом компьютера
     
     private void runAiMove() {
         new Thread(() -> {
